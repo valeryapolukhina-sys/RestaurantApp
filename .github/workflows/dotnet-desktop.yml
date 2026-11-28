@@ -8,20 +8,19 @@ on:
 
 jobs:
   build:
-    # Запускаем на Windows, так как у нас WinForms
-    runs-on: windows-latest 
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v4
-    
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
-      with:
-        # Укажи свою версию .NET (посмотри в свойствах проекта, например 6.0.x или 8.0.x)
-        dotnet-version: '8.0.x' 
-        
-    - name: Restore dependencies
-      run: dotnet restore
-      
-    - name: Build
-      run: dotnet build --no-restore
+
+    # Добавляем MSBuild в PATH (это специальный инструмент для .NET Framework)
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+
+    # Восстанавливаем NuGet-пакеты (зависимости)
+    - name: Restore NuGet packages
+      run: nuget restore RestaurantApp.sln
+
+    # Собираем проект через MSBuild
+    - name: Build with MSBuild
+      run: msbuild RestaurantApp.sln /p:Configuration=Release
