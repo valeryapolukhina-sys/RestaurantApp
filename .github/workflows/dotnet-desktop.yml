@@ -13,14 +13,25 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    # Добавляем MSBuild в PATH (это специальный инструмент для .NET Framework)
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v2
 
-    # Восстанавливаем NuGet-пакеты (зависимости)
+    # Эта команда найдет все .sln файлы в репозитории и восстановит пакеты
     - name: Restore NuGet packages
-      run: nuget restore RestaurantApp.sln
+      run: |
+        $slnFile = Get-ChildItem -Path . -Filter *.sln -Recurse | Select-Object -First 1
+        if ($slnFile) {
+          Write-Host "Найден файл решения: $($slnFile.FullName)"
+          nuget restore $slnFile.FullName
+        } else {
+          Write-Error "Файл .sln не найден!"
+          exit 1
+        }
+      shell: pwsh
 
-    # Собираем проект через MSBuild
+    # Собираем найденный .sln файл
     - name: Build with MSBuild
-      run: msbuild RestaurantApp.sln /p:Configuration=Release
+      run: |
+        $slnFile = Get-ChildItem -Path . -Filter *.sln -Recurse | Select-Object -First 1
+        msbuild $slnFile.FullName /p:Configuration=Release
+      shell: pwsh
