@@ -16,19 +16,9 @@ jobs:
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v2
 
-    - name: Restore and Build
-      run: |
-        # Ищем файлы с расширением .sln ИЛИ .slnx
-        $slnFiles = Get-ChildItem -Path . -Include *.sln, *.slnx -Recurse
-        
-        if ($slnFiles.Count -eq 0) {
-          Write-Error "Не найден ни один файл решения (.sln или .slnx)!"
-          exit 1
-        }
-        
-        $firstSln = $slnFiles[0].FullName
-        Write-Host "Найден файл решения: $firstSln"
-        
-        # Восстанавливаем пакеты и собираем
-        msbuild $firstSln /p:Configuration=Release
-      shell: pwsh
+    - name: Restore NuGet packages
+      run: nuget restore RestaurantApp.slnx
+      # ВАЖНО: Здесь мы указываем имя файла .slnx напрямую, чтобы не искать
+
+    - name: Build with MSBuild
+      run: msbuild RestaurantApp.slnx /p:Configuration=Release
