@@ -1,0 +1,27 @@
+name: .NET Build
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    # Запускаем на Windows, так как у нас WinForms
+    runs-on: windows-latest 
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        # Укажи свою версию .NET (посмотри в свойствах проекта, например 6.0.x или 8.0.x)
+        dotnet-version: '8.0.x' 
+        
+    - name: Restore dependencies
+      run: dotnet restore
+      
+    - name: Build
+      run: dotnet build --no-restore
